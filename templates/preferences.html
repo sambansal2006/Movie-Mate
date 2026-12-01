@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MovieMate — Taste Profile</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'success': '#15803D',
+            'on-success': '#FFFFFF',
+            'success-container': '#DCFCE7',
+            'on-success-container': '#14532D',
+            'light-primary': '#0037B0',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#1D4ED8',
+            'light-on-primary-container': '#FFFFFF',
+            'light-secondary': '#A73A00',
+            'light-on-secondary': '#FFFFFF',
+            'light-secondary-container': '#FFDBCE',
+            'light-on-secondary-container': '#571A00',
+            'light-background': '#FAF8FF',
+            'light-on-background': '#1A1B23',
+            'light-surface': '#FAF8FF',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#F3F2FE',
+            'light-surface-container': '#EDEDF9',
+            'light-surface-container-high': '#E8E7F3',
+            'light-surface-container-highest': '#E2E1ED',
+            'light-on-surface': '#1A1B23',
+            'light-surface-variant': '#E0E1F4',
+            'light-on-surface-variant': '#434655',
+            'light-outline': '#747686',
+            'light-outline-variant': '#C4C5D7',
+          },
+          borderRadius: {
+            'sm': '4px',
+            'DEFAULT': '8px',
+            'md': '12px',
+            'lg': '16px',
+            'xl': '24px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'section': '48px',
+            'page-margin': '32px',
+          },
+          fontFamily: {
+            'headline': ['"Outfit"', 'sans-serif'],
+            'body': ['"Hanken Grotesk"', 'sans-serif'],
+            'mono': ['"Source Code Pro"', 'monospace'],
+          },
+          fontSize: {
+            'headline-lg': ['32px', { lineHeight: '40px', fontWeight: '600' }],
+            'headline-sm': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+            'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+            'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+            'label-md': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+            'label-sm': ['11px', { lineHeight: '14px', fontWeight: '600' }],
+            'mono-md': ['13px', { lineHeight: '18px', fontWeight: '600' }],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&family=Source+Code+Pro:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex flex-col justify-between">
+  <div class="min-h-screen flex flex-col">
+    <!-- Shared App Shell Header -->
+    <header class="sticky top-0 z-20 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-[1200px] mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-lg">
+        <a href="/" class="inline-flex items-center gap-2.5 text-light-on-surface rounded">
+          <div class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">movie_filter</span>
+          </div>
+          <span class="font-headline text-xl font-semibold text-light-on-surface">MovieMate</span>
+        </a>
+
+        <!-- 2-Step Flow Navigation -->
+        <nav aria-label="Recommendation workflow" class="flex items-center gap-gutter-sm">
+          <a href="/preferences" aria-current="step" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-light-primary text-light-on-primary font-body text-xs font-semibold">
+            <span>1. Taste Profile</span>
+          </a>
+          <span class="material-symbols-outlined text-[16px] text-light-outline" aria-hidden="true">chevron_right</span>
+          <a href="/recommendations" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-light-surface-container text-light-on-surface-variant hover:bg-light-surface-container-high font-body text-xs font-semibold transition-colors">
+            <span>2. Recommendations</span>
+          </a>
+        </nav>
+
+        <!-- User Profile Pill -->
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-8 h-8 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center font-body text-xs font-semibold">
+            {{ session.get('user_initials', 'AC') }}
+          </div>
+          <span class="font-body text-xs font-semibold text-light-on-surface hidden sm:inline">{{ session.get('user_name', 'Alex Chen') }}</span>
+          <a href="/logout" aria-label="Sign out" title="Sign out" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-[1200px] w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+      <!-- Page Title -->
+      <section class="flex flex-col gap-gutter-xs">
+        <h1 class="font-headline text-3xl font-semibold text-light-on-surface text-balance">
+          Tell us what you like to watch
+        </h1>
+        <p class="font-body text-base text-light-on-surface-variant max-w-prose text-pretty">
+          Pick your favorite genres and select at least 3 movies you enjoyed. Our SML model uses these signals to find your best matches.
+        </p>
+      </section>
+
+      <!-- Two-Pane Builder -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        <!-- Left Pane: Genre Selection -->
+        <section class="lg:col-span-4 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline text-xl font-semibold text-light-on-surface">1. Favorite genres</h2>
+            <!-- Genre counter badge -->
+            <span id="genre-count-badge" class="inline-flex items-center justify-center min-w-[24px] h-[24px] px-2 rounded-full bg-light-primary text-light-on-primary font-body text-xs font-semibold tabular-nums">
+              <span>{{ default_genres|length if default_genres else 3 }}</span>
+            </span>
+          </div>
+          <p class="font-body text-xs text-light-on-surface-variant">
+            Select genres you want more of in your recommendations.
+          </p>
+
+          <div id="genre-grid" class="flex flex-wrap gap-2">
+            {% for g in all_genres %}
+            <button data-genre="{{ g }}" aria-pressed="{{ 'true' if g in default_genres else 'false' }}" type="button" class="genre-chip inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full {{ 'bg-light-primary text-light-on-primary border border-light-primary' if g in default_genres else 'bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low' }} font-body text-xs font-semibold transition-colors cursor-pointer">
+              {% if g in default_genres %}<span class="material-symbols-outlined text-[16px]">check</span>{% endif %}
+              <span>{{ g }}</span>
+            </button>
+            {% endfor %}
+          </div>
+        </section>
+
+        <!-- Right Pane: Search & Select Liked Movies -->
+        <section class="lg:col-span-8 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <h2 class="font-headline text-xl font-semibold text-light-on-surface">2. Movies you liked</h2>
+            <span class="font-body text-xs text-light-on-surface-variant">All titles strictly from the AI model dataset</span>
+          </div>
+
+          <!-- Search Input -->
+          <label class="flex flex-col gap-1.5 w-full">
+            <span class="sr-only font-body text-xs">Search movies you liked</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[20px] text-light-outline absolute left-3.5 pointer-events-none">search</span>
+              <input id="movie-search" type="search" placeholder="Search by title (e.g. Arrival, Inception, Dune, Parasite, Matrix)" class="w-full pl-10 pr-4 py-2.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-sm placeholder:text-light-outline focus:outline-none focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 transition-colors">
+              <div id="search-spinner" class="absolute right-3.5 hidden">
+                <span class="material-symbols-outlined text-[18px] text-light-primary animate-spin">progress_activity</span>
+              </div>
+            </div>
+          </label>
+
+          <!-- Movie Selection Catalog -->
+          <div id="movie-catalog" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            {% for movie in catalog_movies %}
+            <article data-movie="{{ movie.title }}" data-movie-id="{{ movie.movieId }}" data-selected="{{ 'true' if movie.title in default_movies else 'false' }}" class="movie-card {{ 'bg-light-surface-container-low border border-light-primary' if movie.title in default_movies else 'bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary hover:bg-light-surface-container-low' }} rounded-md p-3 flex items-center gap-3 transition-colors cursor-pointer select-none">
+              <img src="{{ movie.poster_url }}" alt="{{ movie.clean_title }} still" class="w-14 h-16 object-cover rounded shrink-0 bg-light-surface-container" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=120&auto=format&fit=crop&q=80';">
+              <div class="flex-1 min-w-0">
+                <h3 class="font-body text-sm font-semibold text-light-on-surface truncate">{{ movie.clean_title }}</h3>
+                <p class="font-body text-xs text-light-on-surface-variant">{{ movie.year }} · {{ movie.genres }}</p>
+              </div>
+              <button type="button" aria-label="Toggle movie" class="movie-toggle-btn inline-flex items-center justify-center w-9 h-9 rounded-full {{ 'text-light-primary' if movie.title in default_movies else 'text-light-outline hover:text-light-primary' }} hover:bg-light-surface-container cursor-pointer shrink-0">
+                <span class="movie-status-icon material-symbols-outlined text-[22px]" style="{{ 'font-variation-settings: \'FILL\' 1;' if movie.title in default_movies else '' }}">{{ 'check_circle' if movie.title in default_movies else 'add_circle_outline' }}</span>
+              </button>
+            </article>
+            {% endfor %}
+          </div>
+        </section>
+      </div>
+
+      <!-- Taste Profile Summary & Action Bar -->
+      <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-2 flex-1">
+          <div class="flex items-center gap-2">
+            <span class="font-body text-sm font-semibold text-light-on-surface">Your Taste Profile</span>
+            <span id="summary-counts" class="font-body text-xs text-light-on-surface-variant tabular-nums">3 genres · 3 liked movies</span>
+          </div>
+          <!-- Selected Movies Tray -->
+          <div id="selected-movies-tray" class="flex flex-wrap items-center gap-2">
+            <!-- Populated via JavaScript -->
+          </div>
+        </div>
+
+        <!-- Form Submission for Recommendations -->
+        <form id="rec-form" action="/recommendations" method="POST" class="shrink-0">
+          <input type="hidden" name="genres" id="hidden-genres">
+          <input type="hidden" name="movies" id="hidden-movies">
+          <button type="submit" id="generate-btn" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-light-primary text-light-on-primary font-body text-sm font-semibold hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-colors cursor-pointer shadow-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+            <span>Generate Recommendations</span>
+          </button>
+        </form>
+      </section>
+    </main>
+
+    <!-- Shared Footer -->
+    <footer class="border-t border-light-outline-variant bg-light-surface-container-lowest mt-12">
+      <div class="max-w-[1200px] mx-auto px-page-margin py-4 flex items-center justify-between text-light-on-surface-variant text-xs">
+        <span>MovieMate · College SML Project</span>
+        <span>Cosine Similarity + Genre Weighting Model</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var genreChips = document.querySelectorAll('.genre-chip');
+      var genreBadge = document.querySelector('#genre-count-badge span');
+      var summaryCounts = document.getElementById('summary-counts');
+      var catalog = document.getElementById('movie-catalog');
+      var tray = document.getElementById('selected-movies-tray');
+      var searchInput = document.getElementById('movie-search');
+      var searchSpinner = document.getElementById('search-spinner');
+      var hiddenGenres = document.getElementById('hidden-genres');
+      var hiddenMovies = document.getElementById('hidden-movies');
+      var recForm = document.getElementById('rec-form');
+
+      // State initialized with passed default movies
+      var selectedMovies = new Set({{ default_movies|tojson if default_movies else "['Arrival (2016)', 'Inception (2010)', 'Prestige, The (2006)']" }});
+
+      function getActiveGenres() {
+        var active = [];
+        document.querySelectorAll('.genre-chip[aria-pressed="true"]').forEach(function(chip) {
+          active.push(chip.getAttribute('data-genre'));
+        });
+        return active;
+      }
+
+      function updateCounts() {
+        var activeGenres = getActiveGenres();
+        var activeMovies = Array.from(selectedMovies);
+        if (genreBadge) genreBadge.textContent = String(activeGenres.length);
+        if (summaryCounts) {
+          summaryCounts.textContent = activeGenres.length + ' genre' + (activeGenres.length === 1 ? '' : 's') + ' · ' + activeMovies.length + ' liked movie' + (activeMovies.length === 1 ? '' : 's');
+        }
+        hiddenGenres.value = JSON.stringify(activeGenres);
+        hiddenMovies.value = JSON.stringify(activeMovies);
+      }
+
+      function rebuildTray() {
+        if (!tray) return;
+        tray.innerHTML = '';
+        selectedMovies.forEach(function (title) {
+          var chip = document.createElement('span');
+          chip.className = 'inline-flex items-center gap-1.5 pl-3 pr-2 py-1 rounded-full bg-light-surface-container text-light-on-surface border border-light-outline-variant font-body text-xs font-semibold';
+          chip.innerHTML = '<span>' + title + '</span>' +
+            '<button type="button" aria-label="Remove ' + title + '" class="inline-flex items-center justify-center w-4 h-4 rounded-full text-light-on-surface-variant hover:text-light-on-surface cursor-pointer">' +
+            '<span class="material-symbols-outlined text-[14px]">close</span></button>';
+          chip.querySelector('button').addEventListener('click', function (e) {
+            e.stopPropagation();
+            removeMovie(title);
+          });
+          tray.appendChild(chip);
+        });
+        updateCounts();
+      }
+
+      function toggleMovie(title, cardElement) {
+        if (selectedMovies.has(title)) {
+          selectedMovies.delete(title);
+        } else {
+          selectedMovies.add(title);
+        }
+        syncCardState(title, cardElement);
+        rebuildTray();
+      }
+
+      function removeMovie(title) {
+        selectedMovies.delete(title);
+        document.querySelectorAll('.movie-card[data-movie="' + CSS.escape(title) + '"]').forEach(function(card) {
+          syncCardState(title, card);
+        });
+        rebuildTray();
+      }
+
+      function syncCardState(title, card) {
+        if (!card) return;
+        var isSelected = selectedMovies.has(title);
+        card.setAttribute('data-selected', isSelected ? 'true' : 'false');
+        var icon = card.querySelector('.movie-status-icon');
+        var btn = card.querySelector('.movie-toggle-btn');
+        if (isSelected) {
+          card.classList.remove('bg-light-surface-container-lowest', 'border-light-outline-variant');
+          card.classList.add('bg-light-surface-container-low', 'border-light-primary');
+          if (btn) {
+            btn.classList.remove('text-light-outline');
+            btn.classList.add('text-light-primary');
+          }
+          if (icon) {
+            icon.textContent = 'check_circle';
+            icon.style.fontVariationSettings = "'FILL' 1";
+          }
+        } else {
+          card.classList.remove('bg-light-surface-container-low', 'border-light-primary');
+          card.classList.add('bg-light-surface-container-lowest', 'border-light-outline-variant');
+          if (btn) {
+            btn.classList.remove('text-light-primary');
+            btn.classList.add('text-light-outline');
+          }
+          if (icon) {
+            icon.textContent = 'add_circle_outline';
+            icon.style.fontVariationSettings = "'FILL' 0";
+          }
+        }
+      }
+
+      function attachCardListeners() {
+        document.querySelectorAll('.movie-card').forEach(function (card) {
+          card.onclick = function () {
+            var title = card.getAttribute('data-movie');
+            toggleMovie(title, card);
+          };
+        });
+      }
+
+      // Genre chips handler
+      genreChips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          var pressed = chip.getAttribute('aria-pressed') === 'true';
+          var next = !pressed;
+          chip.setAttribute('aria-pressed', next ? 'true' : 'false');
+          var label = chip.getAttribute('data-genre');
+          if (next) {
+            chip.className = 'genre-chip inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-body text-xs font-semibold transition-colors cursor-pointer';
+            chip.innerHTML = '<span class="material-symbols-outlined text-[16px]">check</span><span>' + label + '</span>';
+          } else {
+            chip.className = 'genre-chip inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-xs font-semibold hover:bg-light-surface-container-low transition-colors cursor-pointer';
+            chip.innerHTML = '<span>' + label + '</span>';
+          }
+          updateCounts();
+        });
+      });
+
+      // Search functionality against backend API
+      var searchTimeout = null;
+      if (searchInput) {
+        searchInput.addEventListener('input', function (e) {
+          var q = e.target.value.trim();
+          clearTimeout(searchTimeout);
+          if (searchSpinner) searchSpinner.classList.remove('hidden');
+
+          searchTimeout = setTimeout(function () {
+            fetch('/api/search_movies?q=' + encodeURIComponent(q))
+              .then(function (res) { return res.json(); })
+              .then(function (data) {
+                if (searchSpinner) searchSpinner.classList.add('hidden');
+                renderCatalog(data.movies);
+              })
+              .catch(function (err) {
+                if (searchSpinner) searchSpinner.classList.add('hidden');
+                console.error(err);
+              });
+          }, 250);
+        });
+      }
+
+      function renderCatalog(movies) {
+        if (!catalog) return;
+        if (!movies || movies.length === 0) {
+          catalog.innerHTML = '<div class="col-span-full py-8 text-center text-light-outline text-sm">No matching movies found in the dataset.</div>';
+          return;
+        }
+        var html = '';
+        movies.forEach(function (m) {
+          var isSelected = selectedMovies.has(m.title);
+          var cardClass = isSelected
+            ? 'movie-card bg-light-surface-container-low border border-light-primary rounded-md p-3 flex items-center gap-3 transition-colors cursor-pointer select-none'
+            : 'movie-card bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary hover:bg-light-surface-container-low rounded-md p-3 flex items-center gap-3 transition-colors cursor-pointer select-none';
+          var btnClass = isSelected ? 'text-light-primary' : 'text-light-outline hover:text-light-primary';
+          var icon = isSelected ? 'check_circle' : 'add_circle_outline';
+          var fillStyle = isSelected ? "style=\"font-variation-settings: 'FILL' 1;\"" : "";
+
+          html += '<article data-movie="' + m.title + '" data-movie-id="' + m.movieId + '" data-selected="' + (isSelected ? 'true' : 'false') + '" class="' + cardClass + '">' +
+            '<img src="' + m.poster_url + '" alt="' + m.clean_title + ' still" class="w-14 h-16 object-cover rounded shrink-0 bg-light-surface-container" onerror="this.onerror=null; this.src=\'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=120&auto=format&fit=crop&q=80\';">' +
+            '<div class="flex-1 min-w-0">' +
+              '<h3 class="font-body text-sm font-semibold text-light-on-surface truncate">' + m.clean_title + '</h3>' +
+              '<p class="font-body text-xs text-light-on-surface-variant">' + m.year + ' · ' + m.genres + '</p>' +
+            '</div>' +
+            '<button type="button" aria-label="Toggle movie" class="movie-toggle-btn inline-flex items-center justify-center w-9 h-9 rounded-full ' + btnClass + ' hover:bg-light-surface-container cursor-pointer shrink-0">' +
+              '<span class="movie-status-icon material-symbols-outlined text-[22px]" ' + fillStyle + '>' + icon + '</span>' +
+            '</button>' +
+          '</article>';
+        });
+        catalog.innerHTML = html;
+        attachCardListeners();
+      }
+
+      // Form validation
+      if (recForm) {
+        recForm.addEventListener('submit', function (e) {
+          updateCounts();
+          if (selectedMovies.size === 0 && getActiveGenres().length === 0) {
+            e.preventDefault();
+            alert('Please select at least 1 movie or genre to generate personalized recommendations.');
+            return;
+          }
+        });
+      }
+
+      attachCardListeners();
+      rebuildTray();
+      updateCounts();
+    })();
+  </script>
+</body>
+</html>
